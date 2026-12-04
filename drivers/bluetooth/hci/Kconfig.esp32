@@ -86,11 +86,15 @@ config ESP32_BT_LE_SLEEP_CLOCK_ACCURACY_INDEX_EFF
 
 config ESP32_BT_CTLR_LE_MAX_ACT
 	int "BLE activity instance limit"
-	default 6
-	range 1 10
+	default 6 if BT_HCI_RAW
+	default 0
+	range 0 10
 	help
 	  Number of BLE activities (connections, scanning, advertising, synchronization).
-	  Each instance uses about 828 bytes of DRAM.
+	  Each instance uses about 830 bytes of DRAM. 0 derives the number from the
+	  host configuration: BT_MAX_CONN, the advertising sets (two per set with
+	  periodic advertising), one for scanning and the periodic advertising
+	  syncs.
 
 config ESP32_BT_CTLR_LE_STATIC_ACL_TX_BUF_NB
 	int "BLE static ACL TX buffer numbers"
@@ -239,13 +243,13 @@ config ESP32_BT_CTLR_DTM_ENABLE
 
 config ESP32_BT_CTLR_LE_MASTER
 	bool "BLE master role support"
-	default y
+	default y if BT_CONN || BT_HCI_RAW
 	help
 	  When disabled, connectable advertising is not used.
 
 config ESP32_BT_CTLR_LE_SCAN
 	bool "BLE scanning support"
-	default y
+	default y if BT_OBSERVER || BT_HCI_RAW
 
 config ESP32_BT_CTLR_LE_SECURITY_ENABLE
 	bool "BLE security support"
@@ -253,7 +257,7 @@ config ESP32_BT_CTLR_LE_SECURITY_ENABLE
 
 config ESP32_BT_CTLR_LE_ADV
 	bool "BLE advertising support"
-	default y
+	default y if BT_BROADCASTER || BT_HCI_RAW
 
 config ESP32_BT_CTLR_CHECK_CONNECT_IND_ACCESS_ADDRESS
 	bool "CONNECT_IND access address verification"

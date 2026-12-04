@@ -40,6 +40,17 @@ extern bool r_ble_lll_sleep_should_skip_light_sleep_check(void);
 #define ESP32_HAS_ENHANCED_TX_POWER_API 1
 #endif
 
+#if defined(CONFIG_SOC_SERIES_ESP32C3) || defined(CONFIG_SOC_SERIES_ESP32S3)
+#define ESP32_BT_LE_ACT_CONN COND_CODE_1(CONFIG_BT_CONN, (CONFIG_BT_MAX_CONN), (0))
+#define ESP32_BT_LE_ACT_EXT  (CONFIG_BT_EXT_ADV_MAX_ADV_SET * (1 + IS_ENABLED(CONFIG_BT_PER_ADV)))
+#define ESP32_BT_LE_ACT_ADV                                                                        \
+	COND_CODE_1(CONFIG_BT_BROADCASTER,                                                         \
+		    (COND_CODE_1(CONFIG_BT_EXT_ADV, (ESP32_BT_LE_ACT_EXT), (1))), (0))
+#define ESP32_BT_LE_ACT_SYNC COND_CODE_1(CONFIG_BT_PER_ADV_SYNC, (CONFIG_BT_PER_ADV_SYNC_MAX), (0))
+#define ESP32_BT_LE_ACT_HOST                                                                       \
+	(ESP32_BT_LE_ACT_CONN + ESP32_BT_LE_ACT_ADV + IS_ENABLED(CONFIG_BT_OBSERVER) +             \
+	 ESP32_BT_LE_ACT_SYNC)
+#endif
 
 static esp_power_level_t dbm_to_esp_power_level(int8_t dbm)
 {
@@ -775,6 +786,16 @@ static int bt_esp32_ble_init(void)
 	esp_bt_mode_t mode = ESP_BT_MODE_BTDM;
 #else
 	esp_bt_mode_t mode = ESP_BT_MODE_BLE;
+#endif
+
+#if defined(CONFIG_SOC_SERIES_ESP32C3) || defined(CONFIG_SOC_SERIES_ESP32S3)
+	if (bt_cfg.ble_max_act == 0U) {
+		if (ESP32_BT_LE_ACT_HOST > BT_CTRL_BLE_MAX_ACT_LIMIT) {
+			LOG_WRN("Host needs %d BLE activities, controller limit is %d",
+				ESP32_BT_LE_ACT_HOST, BT_CTRL_BLE_MAX_ACT_LIMIT);
+		}
+		bt_cfg.ble_max_act = CLAMP(ESP32_BT_LE_ACT_HOST, 1, BT_CTRL_BLE_MAX_ACT_LIMIT);
+	}
 #endif
 
 	ret = esp_bt_controller_init(&bt_cfg);
