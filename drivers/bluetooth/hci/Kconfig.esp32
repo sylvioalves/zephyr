@@ -495,10 +495,14 @@ config ESP32_BT_LE_ACL_BUF_SIZE
 
 config ESP32_BT_LE_HCI_EVT_BUF_SIZE
 	int "HCI event buffer size"
-	default 257 if ESP32_BT_LE_EXT_ADV
+	default 257 if (BT_HCI_RAW || ESP32_BT_LE_BTDM_CTRL) && ESP32_BT_LE_EXT_ADV
+	default 70 if BT_HCI_RAW || ESP32_BT_LE_BTDM_CTRL
+	default 257 if BT_BUF_EVT_RX_SIZE > 68
 	default 70
 	help
-	  Size of each HCI event buffer; use 257 B for extended advertising.
+	  Size of each HCI event buffer, including the 2 B event header. The
+	  default is 257 when BT_BUF_EVT_RX_SIZE, the largest event the host
+	  accepts, exceeds 68, and 70 otherwise.
 
 config ESP32_BT_LE_HCI_EVT_HI_BUF_COUNT
 	int "High-priority HCI event buffer count"
@@ -509,6 +513,7 @@ config ESP32_BT_LE_HCI_EVT_HI_BUF_COUNT
 
 config ESP32_BT_LE_HCI_EVT_LO_BUF_COUNT
 	int "Low-priority HCI event buffer count"
+	default BT_BUF_EVT_DISCARDABLE_COUNT if BT_HCI_HOST && !ESP32_BT_LE_BTDM_CTRL
 	default 8
 	help
 	  Count of low-priority HCI event buffers for advertising reports.
@@ -627,11 +632,16 @@ config ESP32_BT_LE_MAX_CONNECTIONS
 	range 1 35 if SOC_SERIES_ESP32H2
 	range 1 70 if SOC_SERIES_ESP32C5 || SOC_SERIES_ESP32C61 || SOC_SERIES_ESP32C6 || \
 		SOC_SERIES_ESP32S31
-	default 2 if SOC_SERIES_ESP32C2
-	default 3 if SOC_SERIES_ESP32C5 || SOC_SERIES_ESP32C61 || SOC_SERIES_ESP32C6 || \
-		SOC_SERIES_ESP32H2 || SOC_SERIES_ESP32S31
+	default 2 if SOC_SERIES_ESP32C2 && BT_HCI_RAW
+	default 3 if BT_HCI_RAW || ESP32_BT_LE_BTDM_CTRL
+	default 2 if SOC_SERIES_ESP32C2 && BT_MAX_CONN > 2
+	default 35 if SOC_SERIES_ESP32H2 && BT_MAX_CONN > 35
+	default 70 if BT_MAX_CONN > 70
+	default BT_MAX_CONN if BT_CONN
+	default 1
 	help
 	  Maximum number of BLE connections. Each uses ~1 KB of DRAM.
+	  Defaults to BT_MAX_CONN.
 
 choice ESP32_BT_LE_COEX_PHY_CODED_TX_RX_TLIM
 	prompt "Coexistence coded PHY TX/RX time limit"
