@@ -47,19 +47,22 @@ if BT_CLASSIC
 
 config ESP32_BT_CTLR_BR_EDR_MAX_SYNC_CONN
 	int "BR/EDR synchronous connection limit (SCO/eSCO)"
+	default BT_MAX_SCO_CONN if BT_HFP_HF || BT_HFP_AG
 	default 0
 	range 0 3
 	help
 	  Maximum number of synchronous connections (SCO/eSCO).
-	  Each connection uses approximately 2 KB of DRAM.
+	  Defaults to BT_MAX_SCO_CONN when a Hands-Free profile role is
+	  enabled, the only host users of SCO links.
 
 config ESP32_BT_CTLR_BR_EDR_MAX_ACL_CONN
 	int "BR/EDR ACL connection limit"
-	default 2
+	default 7 if BT_MAX_CONN > 7
+	default BT_MAX_CONN
 	range 1 7
 	help
 	  Maximum number of BR/EDR ACL connections.
-	  Each connection uses about 1.2 KB of DRAM.
+	  Each connection uses about 1.3 KB of DRAM.
 
 config ESP32_BT_CTLR_BR_EDR_MIN_ENC_KEY_SZ_DFT
 	int "BR/EDR minimum encryption key size"
@@ -72,7 +75,10 @@ endif # BT_CLASSIC
 
 config ESP32_BT_CTLR_LE_MAX_CONN
 	int "BLE connection limit"
-	default 3
+	default 3 if BT_HCI_RAW
+	default 9 if BT_MAX_CONN > 9
+	default BT_MAX_CONN if BT_CONN
+	default 1
 	range 1 9
 	help
 	  Maximum number of concurrent BLE connections.
