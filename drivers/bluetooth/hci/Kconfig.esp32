@@ -481,9 +481,11 @@ config ESP32_BT_LE_MSYS_BUF_FROM_HEAP
 
 config ESP32_BT_LE_ACL_BUF_COUNT
 	int "ACL buffer count"
-	default 10
+	default 10 if ESP32_BT_LE_BTDM_CTRL
+	default BT_BUF_ACL_TX_COUNT
 	help
-	  Number of HCI ACL data buffers.
+	  Number of HCI ACL data buffers the controller reports to the host
+	  in LE Read Buffer Size.
 
 config ESP32_BT_LE_ACL_BUF_SIZE
 	int "ACL buffer size"
@@ -500,7 +502,8 @@ config ESP32_BT_LE_HCI_EVT_BUF_SIZE
 
 config ESP32_BT_LE_HCI_EVT_HI_BUF_COUNT
 	int "High-priority HCI event buffer count"
-	default 30
+	default 30 if ESP32_BT_LE_BTDM_CTRL
+	default BT_BUF_EVT_RX_COUNT
 	help
 	  Count of high-priority HCI event buffers (excluding advertising reports).
 
