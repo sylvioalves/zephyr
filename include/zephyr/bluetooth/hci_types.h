@@ -3557,6 +3557,20 @@ struct bt_hci_evt_encrypt_change {
 	uint8_t  encrypt;
 } __packed;
 
+/** HCI Encryption Change [v2] event code */
+#define BT_HCI_EVT_ENCRYPT_CHANGE_V2            0x59
+/** HCI Encryption Change [v2] event parameters */
+struct bt_hci_evt_encrypt_change_v2 {
+	/** Status of the encryption change */
+	uint8_t  status;
+	/** Connection handle */
+	uint16_t handle;
+	/** New encryption state of the connection */
+	uint8_t  encrypt;
+	/** Encryption key size in octets, ignored for LE connections */
+	uint8_t  enc_key_size;
+} __packed;
+
 /** HCI Encryption Change [v3] event code */
 #define BT_HCI_EVT_ENCRYPT_CHANGE_V3            0x5a
 /** HCI Encryption Change [v3] event parameters */
