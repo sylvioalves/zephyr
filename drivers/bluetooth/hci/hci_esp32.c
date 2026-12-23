@@ -756,7 +756,11 @@ static int bt_esp32_send(const struct device *dev, struct net_buf *buf)
 		if (!esp_vhci_host_check_send_available()) {
 			LOG_WRN("VHCI not available, sending anyway");
 		}
-		esp_vhci_host_send_packet(buf->data, buf->len);
+		err = esp_vhci_host_send_packet(buf->data, buf->len);
+		if (err != 0) {
+			LOG_ERR("Send packet failed (err %d)", err);
+			k_sem_give(&hci_send_sem);
+		}
 	}
 
 	if (!err) {
